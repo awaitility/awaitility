@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Releases Awaitility to Maven Central. See https://github.com/awaitility/awaitility/wiki/How_to_release
+# Releases Awaitility to Maven Central. See RELEASING.md
 #
 # It checks everything it can before it changes anything, stops at the first failure,
 # and only says the release succeeded when every step did.
@@ -150,6 +150,6 @@ echo "Next steps:"
 echo "  1. Check that ${releaseVersion} reaches Maven Central (it can take a while):"
 echo "       https://repo1.maven.org/maven2/org/awaitility/awaitility/${releaseVersion}/"
 echo "  2. When it's there, generate the Javadoc: ./generate_javadoc.sh (version ${releaseVersion})"
-echo "  3. Update the wiki: ./update_wiki.sh (old version ${previousVersion:-?}, new version ${releaseVersion})"
+echo "  3. Update the site: set ${releaseVersion} in site/src/version.mjs of awaitility.github.io and add a news file, see RELEASING.md"
 echo "  4. Add a News entry to README.md and update its Javadoc link to ${releaseVersion}."
 echo "  5. Announce the release."
