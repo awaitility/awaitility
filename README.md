@@ -1,7 +1,7 @@
 ![Awaitility](resources/Awaitility_logo_red_small.png) 
 
 [![Build Status](https://github.com/awaitility/awaitility/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/awaitility/awaitility/actions/workflows/ci.yml)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.awaitility/awaitility/badge.svg)](https://search.maven.org/#search%7Cgav%7C1%7Cg%3A"org.awaitility"%20AND%20a%3A"awaitility")
+[![Maven Central](https://img.shields.io/maven-central/v/org.awaitility/awaitility)](https://central.sonatype.com/artifact/org.awaitility/awaitility)
 
 Testing asynchronous systems is hard. Not only does it require handling threads, timeouts, and concurrency issues, but the intent of the test code can be obscured by all these details. Awaitility is a DSL that allows you to express expectations of an asynchronous system in a concise and easy-to-read manner. For example:
 
