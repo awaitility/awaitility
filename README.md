@@ -6,13 +6,17 @@
 Testing asynchronous systems is hard. Not only does it require handling threads, timeouts, and concurrency issues, but the intent of the test code can be obscured by all these details. Awaitility is a DSL that allows you to express expectations of an asynchronous system in a concise and easy-to-read manner. For example:
 
 ```java
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.is;
+
 @Test
-public void updatesCustomerStatus() {
-    // Publish an asynchronous message to a broker (e.g. RabbitMQ):
-    messageBroker.publishMessage(updateCustomerStatusMessage);
-    // Awaitility lets you wait until the asynchronous operation completes:
-    await().atMost(Duration.ofSeconds(5)).until(customerStatusIsUpdated());
-    ...
+void activatesNewCustomer() {
+    // Sign up a customer. Activation happens asynchronously, e.g. in a message listener
+    String id = signupService.signUp("jane@example.com");
+
+    // Wait at most 5 seconds until the customer is active
+    await().atMost(Duration.ofSeconds(5))
+           .until(() -> customers.statusOf(id), is(ACTIVE));
 }
 ```
 
