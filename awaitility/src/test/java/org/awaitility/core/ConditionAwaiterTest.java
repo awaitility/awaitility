@@ -54,4 +54,11 @@ public class ConditionAwaiterTest {
     public void shouldHandleImmediateResultWithAtMost(){
         await().atMost(Duration.ofMillis(10)).pollInterval(Duration.ofMillis(5)).until(() -> true);
     }
+
+    @Test
+    public void decapitalizeHandlesNullAndEmptyStrings() {
+        assertThat(ConditionAwaiter.decapitalize(null), is(""));
+        assertThat(ConditionAwaiter.decapitalize(""), is(""));
+        assertThat(ConditionAwaiter.decapitalize("Hello"), is("hello"));
+    }
 }
