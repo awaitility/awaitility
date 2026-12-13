@@ -41,4 +41,30 @@ public class HamcrestToStringFilterTest {
 	public void removesNotNotButKeepsRemainingNotFromToString() throws Exception {
 		assertEquals("not <4>", HamcrestToStringFilter.filter(not(not(not((equalTo(4)))))));
 	}
+
+	@Test
+	public void removesIsFromAllMatchersInToString() throws Exception {
+		assertEquals("(<1> and <2>)", HamcrestToStringFilter.filter(allOf(is(1), is(2))));
+	}
+
+	@Test
+	public void keepsIsInExpectedString() throws Exception {
+		assertEquals("\"This is fine\"", HamcrestToStringFilter.filter(is(equalTo("This is fine"))));
+	}
+
+	@Test
+	public void keepsNotNotInExpectedString() throws Exception {
+		assertEquals("\"not not here\"", HamcrestToStringFilter.filter(equalTo("not not here")));
+	}
+
+	@Test
+	public void keepsIsInExpectedValue() throws Exception {
+		Object value = new Object() {
+			@Override
+			public String toString() {
+				return "Order is shipped";
+			}
+		};
+		assertEquals("<Order is shipped>", HamcrestToStringFilter.filter(is(equalTo(value))));
+	}
 }
