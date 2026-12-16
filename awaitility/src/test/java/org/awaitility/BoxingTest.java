@@ -16,8 +16,10 @@
 
 package org.awaitility;
 
+import org.awaitility.core.ConditionTimeoutException;
 import org.junit.Test;
 
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.awaitility.Awaitility.await;
@@ -41,5 +43,17 @@ public class BoxingTest {
         }).start();
 
         await().until(() -> new Integer(ai.get()), greaterThan(2));
+    }
+
+    @Test(timeout = 2000)
+    public void callable_returning_null_instead_of_boolean_is_not_fulfilled_until_it_returns_true() {
+        AtomicInteger calls = new AtomicInteger(0);
+
+        await().pollInterval(Duration.ofMillis(10)).until(() -> calls.incrementAndGet() < 3 ? null : Boolean.TRUE);
+    }
+
+    @Test(timeout = 2000, expected = ConditionTimeoutException.class)
+    public void callable_always_returning_null_instead_of_boolean_times_out() {
+        await().atMost(Duration.ofMillis(200)).until(() -> (Boolean) null);
     }
 }
