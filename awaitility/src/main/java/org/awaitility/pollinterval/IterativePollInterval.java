@@ -18,6 +18,7 @@ package org.awaitility.pollinterval;
 
 
 import java.time.Duration;
+import java.util.Objects;
 import java.util.function.Function;
 
 import static org.awaitility.core.ForeverDuration.isForever;
@@ -139,14 +140,14 @@ public class IterativePollInterval implements PollInterval {
 
         IterativePollInterval that = (IterativePollInterval) o;
 
-        return function.equals(that.function) && startDuration.equals(that.startDuration);
+        return function.equals(that.function) && Objects.equals(startDuration, that.startDuration);
 
     }
 
     @Override
     public int hashCode() {
         int result = function.hashCode();
-        result = 31 * result + startDuration.hashCode();
+        result = 31 * result + Objects.hashCode(startDuration);
         return result;
     }
 
