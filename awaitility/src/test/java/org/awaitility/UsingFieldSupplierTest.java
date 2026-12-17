@@ -236,4 +236,22 @@ public class UsingFieldSupplierTest {
         FakeRepositorySubclass repository = new FakeRepositorySubclass();
         await().atMost(200, MILLISECONDS).until(fieldIn(repository).ofType(int.class).andWithName("value"), equalTo(1));
     }
+
+    @Test
+    public void includesActualTypeAndAnnotationNamesWhenTypeAndAnnotationDoNotMatch() {
+        exception.expect(FieldNotFoundException.class);
+        exception.expectMessage("Couldn't find a field of type java.lang.String annotated with org.awaitility.classes.ExampleAnnotation in org.awaitility.classes.FakeRepositoryWithAnnotation.");
+
+        FakeRepositoryWithAnnotation repository = new FakeRepositoryWithAnnotation();
+        fieldIn(repository).ofType(String.class).andAnnotatedWith(ExampleAnnotation.class);
+    }
+
+    @Test
+    public void includesActualAnnotationNameWhenNameAndAnnotationDoNotMatch() {
+        exception.expect(FieldNotFoundException.class);
+        exception.expectMessage("Couldn't find a field with name otherField annotated with org.awaitility.classes.ExampleAnnotation in org.awaitility.classes.FakeRepositoryWithAnnotation.");
+
+        FakeRepositoryWithAnnotation repository = new FakeRepositoryWithAnnotation();
+        fieldIn(repository).ofType(int.class).andWithName("otherField").andAnnotatedWith(ExampleAnnotation.class);
+    }
 }
