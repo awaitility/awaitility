@@ -1,3 +1,12 @@
+Changelog 4.4.1 (not released yet)
+-----------------------------------
+* until(Callable<Boolean>) now treats a null result as not fulfilled and keeps polling, instead of failing at once with a NullPointerException (thanks to Murali K for pull request).
+* Timeout messages for Hamcrest matchers no longer remove "is" and "not not" from inside expected values. For example, equalTo("Order is shipped") used to show up as "Order shipped" (thanks to Murali K for pull request).
+* Fixed timeout messages for lambdas that capture more than one parameter, which repeated parameter names (thanks to SamuelIVX for pull request).
+* fieldIn(..) error messages now name the expected field type and annotation instead of java.lang.Class (thanks to SamuelIVX for pull request).
+* Fixed a NullPointerException in equals and hashCode of an IterativePollInterval created without a start duration (thanks to SamuelIVX for pull request).
+* Guarded against an empty timeout message when building the message for an await with an alias (thanks to SamuelIVX for pull request).
+
 Changelog 4.4.0 (2026-11-27)
 ----------------------------
 * Added an Automatic-Module-Name to the jar manifests, which changes the module names for module-path users:
