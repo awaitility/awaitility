@@ -314,8 +314,8 @@ abstract class ConditionAwaiter implements UncaughtExceptionHandler {
         return String.format("%s within %s.", timeoutMessage, durationAsString);
     }
 
-    private static String decapitalize(String str) {
-        if (str == null) {
+    static String decapitalize(String str) {
+        if (str == null || str.isEmpty()) {
             return "";
         }
         String firstLetter = str.substring(0, 1).toLowerCase();
