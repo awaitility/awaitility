@@ -123,7 +123,8 @@ class CallableCondition implements Condition<Void> {
         public ConditionEvaluationResult eval(Duration pollInterval) throws Exception {
             final Boolean value = matcher.call();
             lastValue = value;
-            boolean conditionFulfilled = value;
+            // A null result is not true, so the condition is not fulfilled (instead of failing with a NullPointerException)
+            boolean conditionFulfilled = Boolean.TRUE.equals(value);
             if (conditionFulfilled) {
                 conditionEvaluationHandler.handleConditionResultMatch(getMatchMessage(matcher, settings.getAlias()), true, pollInterval);
             } else {
