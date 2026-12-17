@@ -19,15 +19,16 @@ import org.hamcrest.Matcher;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * The Class HamcrestToStringFilter.
  */
 class HamcrestToStringFilter {
-	private static final List<String> wordsToRemove = new LinkedList<String>();
+	private static final List<Pattern> wordsToRemove = new LinkedList<Pattern>();
 	static {
-		wordsToRemove.add("not not ");
-		wordsToRemove.add("is ");
+		wordsToRemove.add(Pattern.compile("\\bnot not "));
+		wordsToRemove.add(Pattern.compile("\\bis "));
 	}
 
 	/**
@@ -40,9 +41,57 @@ class HamcrestToStringFilter {
 	 */
 	static String filter(Matcher<?> matcher) {
 		String matcherToString = matcher.toString();
-		for (String wordToRemove : wordsToRemove) {
-			matcherToString = matcherToString.replaceAll(wordToRemove, "");
+		// Only filter the matcher's own words, not the values it describes ("..." or <...>)
+		StringBuilder filtered = new StringBuilder();
+		int textStart = 0;
+		int index = 0;
+		while (index < matcherToString.length()) {
+			int valueEnd = findEndOfValue(matcherToString, index);
+			if (valueEnd > index) {
+				filtered.append(removeWords(matcherToString.substring(textStart, index)));
+				filtered.append(matcherToString, index, valueEnd);
+				textStart = valueEnd;
+				index = valueEnd;
+			} else {
+				index++;
+			}
 		}
-		return matcherToString;
+		filtered.append(removeWords(matcherToString.substring(textStart)));
+		return filtered.toString();
+	}
+
+	private static String removeWords(String text) {
+		for (Pattern wordToRemove : wordsToRemove) {
+			text = wordToRemove.matcher(text).replaceAll("");
+		}
+		return text;
+	}
+
+	/**
+	 * @return the index after the quoted string or &lt;value&gt; that starts at <code>start</code>, or <code>start</code> if none does
+	 */
+	private static int findEndOfValue(String text, int start) {
+		char first = text.charAt(start);
+		if (first == '"') {
+			for (int i = start + 1; i < text.length(); i++) {
+				char c = text.charAt(i);
+				if (c == '\\') {
+					i++;
+				} else if (c == '"') {
+					return i + 1;
+				}
+			}
+		} else if (first == '<') {
+			int depth = 0;
+			for (int i = start; i < text.length(); i++) {
+				char c = text.charAt(i);
+				if (c == '<') {
+					depth++;
+				} else if (c == '>' && --depth == 0) {
+					return i + 1;
+				}
+			}
+		}
+		return start;
 	}
 }
