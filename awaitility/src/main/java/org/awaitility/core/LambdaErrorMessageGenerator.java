@@ -40,7 +40,7 @@ class LambdaErrorMessageGenerator {
         return nameWithoutLambda;
     }
 
-    private static String addLambdaDetailsIfFound(Class<?> supplierClass, String nameWithoutLambda, boolean firstLetterUpperCaseAndEndWithColon) {
+    static String addLambdaDetailsIfFound(Class<?> supplierClass, String nameWithoutLambda, boolean firstLetterUpperCaseAndEndWithColon) {
         String nameToReturn = nameWithoutLambda;
         Method[] declaredMethods = supplierClass.getDeclaredMethods();
         Method lambdaMethod = null;
@@ -65,15 +65,13 @@ class LambdaErrorMessageGenerator {
                 } else {
                     nameToReturnBuilder.append(" that uses ");
                     for (int i = 0; i < lambdaParams.length; i++) {
-                        Class<?> lambdaParam = lambdaParams[i];
-                        nameToReturnBuilder.append(lambdaParam.getName());
-                        if (i + 1 == lambdaParams.length) {
-                            if (firstLetterUpperCaseAndEndWithColon) {
-                                nameToReturnBuilder.append(':');
-                            }
-                        } else {
-                            nameToReturnBuilder.append(", ").append(lambdaParam.getName());
+                        if (i > 0) {
+                            nameToReturnBuilder.append(", ");
                         }
+                        nameToReturnBuilder.append(lambdaParams[i].getName());
+                    }
+                    if (firstLetterUpperCaseAndEndWithColon) {
+                        nameToReturnBuilder.append(':');
                     }
                 }
                 nameToReturn = nameToReturnBuilder.toString();
