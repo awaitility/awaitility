@@ -1,5 +1,5 @@
-Changelog 4.4.1 (not released yet)
------------------------------------
+Changelog 4.4.1 (2026-12-18)
+----------------------------
 * until(Callable<Boolean>) now treats a null result as not fulfilled and keeps polling, instead of failing at once with a NullPointerException (thanks to Murali K for pull request).
 * Timeout messages for Hamcrest matchers no longer remove "is" and "not not" from inside expected values. For example, equalTo("Order is shipped") used to show up as "Order shipped" (thanks to Murali K for pull request).
 * Fixed timeout messages for lambdas that capture more than one parameter, which repeated parameter names (thanks to SamuelIVX for pull request).
