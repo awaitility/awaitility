@@ -21,8 +21,8 @@ void activatesNewCustomer() {
 ```
 
 ## News
+* 2026-12-18: Awaitility `4.4.1` is released with fixes for `until(Callable<Boolean>)` conditions that return null and for timeout messages. See [changelog](https://raw.githubusercontent.com/awaitility/awaitility/master/changelog.txt) for details.
 * 2026-11-27: Awaitility `4.4.0` is released with [untilOrTimeout](https://www.awaitility.org/docs/usage/timeouts/#awaiting-without-throwing-on-timeout) to wait without throwing on timeout, [untilThrown](https://www.awaitility.org/docs/usage/exceptions/#wait-until-an-exception-is-thrown), a [during](https://www.awaitility.org/docs/usage/timeouts/#assert-that-a-value-is-maintained) that works with the default timeout, timeout messages and callbacks, and more. It also includes everything planned for 4.3.1, which was never published. See [release notes](https://www.awaitility.org/release-notes/4-4/) and [changelog](https://raw.githubusercontent.com/awaitility/awaitility/master/changelog.txt) for details.
-* 2025-02-21: Awaitility `4.3.0` is released with better Kotlin time support and a new way of using [untilAsserted](https://www.awaitility.org/docs/usage/assertions/). See [changelog](https://raw.githubusercontent.com/awaitility/awaitility/master/changelog.txt) for details. 
   
 [Older news](https://www.awaitility.org/news/#older-news)
 
@@ -33,7 +33,7 @@ The documentation is at [www.awaitility.org](https://www.awaitility.org/docs/).
 * [Getting started](https://www.awaitility.org/docs/getting-started/)
 * [Usage Guide](https://www.awaitility.org/docs/usage/) (see the [legacy usage guide](https://www.awaitility.org/docs/legacy/usage/) for Awaitility 3.x and below)
 * [Release Notes](https://www.awaitility.org/release-notes/)
-* [Awaitility Javadoc](http://www.javadoc.io/doc/org.awaitility/awaitility/4.4.0)
+* [Awaitility Javadoc](http://www.javadoc.io/doc/org.awaitility/awaitility/4.4.1)
 
 ## Links
 * [Change log](https://github.com/awaitility/awaitility/raw/master/changelog.txt)
