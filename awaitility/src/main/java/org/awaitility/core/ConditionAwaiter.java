@@ -114,6 +114,8 @@ abstract class ConditionAwaiter implements UncaughtExceptionHandler {
                 sleepUninterruptibly(pollDelay.toNanos(), NANOSECONDS);
             }
             Duration pollInterval = pollDelay;
+            final boolean waitForever = ChronoUnit.FOREVER.getDuration().equals(maxWaitTime);
+            boolean timedOutBetweenPolls = false;
             while (canSucceed && maxWaitTime.compareTo(evaluationDuration) > 0) {
                 executeFailFastConditionIfDefined();
                 pollCount = pollCount + 1;
@@ -137,11 +139,23 @@ abstract class ConditionAwaiter implements UncaughtExceptionHandler {
                 }
 
                 pollInterval = conditionSettings.getPollInterval().next(pollCount, pollInterval);
+                if (!waitForever) {
+                    Duration elapsed = calculateConditionEvaluationDuration(pollDelay, pollingStartedNanos, firstSucceedSinceStarted, minWaitTime, holdPredicateWaitTime);
+                    Duration remaining = maxWaitTime.minus(elapsed);
+                    if (remaining.compareTo(pollInterval) <= 0) {
+                        if (!remaining.isNegative()) {
+                            sleepUninterruptibly(remaining.toNanos(), NANOSECONDS);
+                        }
+                        // No further poll fits before the deadline, even if the sleep returns early.
+                        timedOutBetweenPolls = true;
+                        break;
+                    }
+                }
                 sleepUninterruptibly(pollInterval.toNanos(), NANOSECONDS);
                 evaluationDuration = calculateConditionEvaluationDuration(pollDelay, pollingStartedNanos, firstSucceedSinceStarted, minWaitTime, holdPredicateWaitTime);
             }
             evaluationDuration = calculateConditionEvaluationDuration(pollDelay, pollingStartedNanos, firstSucceedSinceStarted, minWaitTime, holdPredicateWaitTime);
-            succeededBeforeTimeout = canSucceed && maxWaitTime.compareTo(evaluationDuration) > 0;
+            succeededBeforeTimeout = canSucceed && !timedOutBetweenPolls && maxWaitTime.compareTo(evaluationDuration) > 0;
         } catch (TimeoutException e) {
             if (!timedOutWhileWaitingForCondition || lastResult == null || !lastResult.hasTrace()) {
                 lastResult = new ConditionEvaluationResult(false, null, e);

@@ -9,6 +9,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
+import static org.junit.Assert.assertThrows;
 
 public class ConditionAwaiterTest {
 
@@ -53,6 +55,46 @@ public class ConditionAwaiterTest {
     @Test
     public void shouldHandleImmediateResultWithAtMost(){
         await().atMost(Duration.ofMillis(10)).pollInterval(Duration.ofMillis(5)).until(() -> true);
+    }
+
+    @Test
+    public void timesOutWhenPollIntervalExceedsTimeout() {
+        AtomicInteger polls = new AtomicInteger();
+        long start = System.nanoTime();
+        assertThrows(ConditionTimeoutException.class, () ->
+                await().pollDelay(Duration.ZERO).pollInterval(Duration.ofSeconds(5))
+                        .atMost(Duration.ofMillis(300)).until(() -> polls.incrementAndGet() == 2));
+
+        assertThat(Duration.ofNanos(System.nanoTime() - start), lessThan(Duration.ofSeconds(2)));
+        assertThat(polls.get(), is(1));
+    }
+
+    @Test
+    public void timesOutWhenPollIntervalExceedsRemainingTime() {
+        AtomicInteger polls = new AtomicInteger();
+        long start = System.nanoTime();
+        assertThrows(ConditionTimeoutException.class, () ->
+                await().pollDelay(Duration.ZERO).pollInterval(Duration.ofSeconds(2))
+                        .atMost(Duration.ofSeconds(3)).until(() -> polls.incrementAndGet() == 3));
+
+        assertThat(Duration.ofNanos(System.nanoTime() - start), lessThan(Duration.ofMillis(3800)));
+        assertThat(polls.get(), is(2));
+    }
+
+    @Test
+    public void succeedsOnSecondPollBeforeTimeout() {
+        AtomicInteger polls = new AtomicInteger();
+        await().pollDelay(Duration.ZERO).pollInterval(Duration.ofMillis(10))
+                .atMost(Duration.ofSeconds(2)).until(() -> polls.incrementAndGet() == 2);
+        assertThat(polls.get(), is(2));
+    }
+
+    @Test
+    public void succeedsOnSecondPollWhenWaitingForever() {
+        AtomicInteger polls = new AtomicInteger();
+        await().pollDelay(Duration.ZERO).pollInterval(Duration.ofMillis(10))
+                .forever().until(() -> polls.incrementAndGet() == 2);
+        assertThat(polls.get(), is(2));
     }
 
     @Test
