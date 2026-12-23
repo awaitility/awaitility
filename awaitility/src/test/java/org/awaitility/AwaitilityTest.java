@@ -360,6 +360,17 @@ public class AwaitilityTest {
         catchUncaughtExceptions().and().await().forever().until(value(), equalTo(1));
     }
 
+    @Test(timeout = 2000, expected = IllegalStateException.class)
+    public void uncaughtExceptionsArePropagatedToAwaitingThreadWhenCatchingAllUncaughtExceptionsEvenIfNotCaughtByDefault() {
+        doNotCatchUncaughtExceptionsByDefault();
+        try {
+            new ExceptionThrowingAsynch(new IllegalStateException("Illegal state!")).perform();
+            catchUncaughtExceptions().and().await().atMost(ONE_SECOND).until(value(), equalTo(1));
+        } finally {
+            Awaitility.reset();
+        }
+    }
+
     @Test(timeout = 2000, expected = ConditionTimeoutException.class)
     public void whenDontCatchUncaughtExceptionsIsSpecifiedThenExceptionsFromOtherThreadsAreNotCaught() throws Exception {
         new AssertExceptionThrownInAnotherThreadButNeverCaughtByAnyThreadTest() {

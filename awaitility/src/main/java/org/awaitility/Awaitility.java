@@ -362,7 +362,7 @@ public class Awaitility {
      */
     public static ConditionFactory catchUncaughtExceptions() {
         return new ConditionFactory(null, defaultWaitConstraint, defaultPollInterval, defaultPollDelay,
-                defaultCatchUncaughtExceptions, defaultExceptionIgnorer, defaultConditionEvaluationListener,
+                true, defaultExceptionIgnorer, defaultConditionEvaluationListener,
                 defaultExecutorLifecycle, defaultFailFastCondition);
     }
 
