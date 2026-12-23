@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.system.measureTimeMillis
+import kotlin.time.Duration.Companion.INFINITE
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
@@ -220,6 +221,12 @@ class KotlinTest {
     @Test
     fun atMostWithKotlinDuration() {
         await() atMost 1.seconds untilNull { null }
+    }
+
+    @Test(timeout = 2000)
+    fun atMostWithInfiniteKotlinDurationWaitsForever() {
+        Asynch(fakeRepository).perform()
+        await atMost INFINITE until { fakeRepository.value == 1 }
     }
 
     @Test
