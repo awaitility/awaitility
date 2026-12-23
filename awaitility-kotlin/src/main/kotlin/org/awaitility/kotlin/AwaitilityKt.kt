@@ -250,12 +250,14 @@ infix fun ConditionFactory.atMost(duration: Duration): ConditionFactory = atMost
 
 /**
  * Await at most `timeout` before throwing a timeout exception.
+ * [kotlin.time.Duration.INFINITE] waits forever, just like [forever].
  *
  * @param duration the duration
  * @return the condition factory
  * @since 4.2.3
  */
-infix fun ConditionFactory.atMost(duration: kotlin.time.Duration): ConditionFactory = atMost(duration.toJavaDuration())
+infix fun ConditionFactory.atMost(duration: kotlin.time.Duration): ConditionFactory =
+    if (duration == kotlin.time.Duration.INFINITE) forever() else atMost(duration.toJavaDuration())
 
 /**
  * Condition has to be evaluated not earlier than `timeout` before throwing a timeout exception.
