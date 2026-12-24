@@ -32,7 +32,7 @@ public class AssertionCondition implements Condition<Void> {
 
     private final ConditionAwaiter conditionAwaiter;
 
-    private String lastExceptionMessage;
+    private Throwable lastFailure;
     private final ConditionEvaluationHandler<Object> conditionEvaluationHandler;
 
     /**
@@ -46,7 +46,14 @@ public class AssertionCondition implements Condition<Void> {
             throw new IllegalArgumentException("You must specify a supplier (was null).");
         }
 
-        conditionEvaluationHandler = new ConditionEvaluationHandler<Object>(null, settings);
+        conditionEvaluationHandler = new ConditionEvaluationHandler<Object>(null, settings) {
+            // Only called for polls that completed, so not when the timeout interrupts a poll
+            @Override
+            public void handleIgnoredException(Throwable throwable) {
+                lastFailure = throwable;
+                super.handleIgnoredException(throwable);
+            }
+        };
 
         final ConditionEvaluator callable = pollInterval -> {
             try {
@@ -54,8 +61,7 @@ public class AssertionCondition implements Condition<Void> {
                 conditionEvaluationHandler.handleConditionResultMatch(getMatchMessage(supplier, settings.getAlias()), null, pollInterval);
                 return new ConditionEvaluationResult(true);
             } catch (AssertionError e) {
-                lastExceptionMessage = e.getMessage();
-                conditionEvaluationHandler.handleConditionResultMismatch(getMismatchMessage(supplier, lastExceptionMessage, settings.getAlias(), true), null, pollInterval);
+                conditionEvaluationHandler.handleConditionResultMismatch(getMismatchMessage(supplier, describeFailure(e), settings.getAlias(), true), null, pollInterval);
                 return new ConditionEvaluationResult(false, null, e);
             } catch (Throwable throwable) {
                 return CheckedExceptionRethrower.safeRethrow(throwable);
@@ -64,7 +70,7 @@ public class AssertionCondition implements Condition<Void> {
         conditionAwaiter = new ConditionAwaiter(callable, settings) {
             @Override
             protected String getTimeoutMessage() {
-                return getMismatchMessage(supplier, lastExceptionMessage, settings.getAlias(), false);
+                return getMismatchMessage(supplier, describeFailure(lastFailure), settings.getAlias(), false);
             }
         };
     }
@@ -79,6 +85,21 @@ public class AssertionCondition implements Condition<Void> {
             exceptionMessage = exceptionMessage.substring(0, exceptionMessage.length() - 1);
         }
         return generateDescriptionPrefix(supplier, conditionAlias, includeAliasIfDefined) + " " + exceptionMessage;
+    }
+
+    private static String describeFailure(Throwable failure) {
+        if (failure == null) {
+            return "did not complete";
+        }
+        try {
+            if (failure instanceof AssertionError && failure.getMessage() != null && !failure.getMessage().isEmpty()) {
+                return failure.getMessage();
+            }
+            return "threw " + failure;
+        } catch (Throwable ignored) {
+            // The failure's own getMessage() or toString() threw, which must not replace the timeout exception
+            return "threw " + failure.getClass().getName();
+        }
     }
 
     private String generateDescriptionPrefix(ThrowingRunnable supplier, String conditionAlias, boolean includeAliasIfDefined) {
