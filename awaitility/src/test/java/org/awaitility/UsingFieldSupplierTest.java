@@ -254,4 +254,35 @@ public class UsingFieldSupplierTest {
         FakeRepositoryWithAnnotation repository = new FakeRepositoryWithAnnotation();
         fieldIn(repository).ofType(int.class).andWithName("otherField").andAnnotatedWith(ExampleAnnotation.class);
     }
+
+    @Test(timeout = 2000)
+    public void typeAndAnnotationFindsAFieldOfASubtype() {
+        await().until(fieldIn(new AnnotatedFields()).ofType(Number.class).andAnnotatedWith(ExampleAnnotation.class), equalTo(1));
+        await().until(fieldIn(new AnnotatedFields()).ofType(Number.class).andAnnotatedWith(ExampleAnnotation.class).andWithName("annotated"), equalTo(1));
+    }
+
+    @Test
+    public void typeAndAnnotationDoesNotFindAFieldOfASupertype() {
+        exception.expect(FieldNotFoundException.class);
+        exception.expectMessage("Couldn't find a field of type java.lang.Integer annotated with org.awaitility.classes.ExampleAnnotation2");
+
+        fieldIn(new AnnotatedFields()).ofType(Integer.class).andAnnotatedWith(ExampleAnnotation2.class);
+    }
+
+    @Test
+    public void typeAndAnnotationAndNameDoesNotFindAFieldWithoutTheAnnotation() {
+        exception.expect(FieldNotFoundException.class);
+        exception.expectMessage("Couldn't find a field with name plain annotated with org.awaitility.classes.ExampleAnnotation in");
+
+        fieldIn(new AnnotatedFields()).ofType(Integer.class).andAnnotatedWith(ExampleAnnotation.class).andWithName("plain");
+    }
+
+    @SuppressWarnings("unused")
+    private static class AnnotatedFields {
+        @ExampleAnnotation
+        private final Integer annotated = 1;
+        private final Integer plain = 2;
+        @ExampleAnnotation2
+        private final Object supertype = 3;
+    }
 }
