@@ -79,7 +79,7 @@ public class FieldSupplierBuilder {
 
         public NameFieldSupplier() {
             foundField = WhiteboxImpl.getFieldAnnotatedWith(object, expectedAnnotation);
-            if (!foundField.getType().isAssignableFrom(expectedFieldType)) {
+            if (!expectedFieldType.isAssignableFrom(foundField.getType())) {
                 throw new FieldNotFoundException(String.format(
                         "Couldn't find a field of type %s annotated with %s in %s.", expectedFieldType.getName(),
                         expectedAnnotation.getName(), WhiteboxImpl.getType(object).getName()
@@ -100,7 +100,12 @@ public class FieldSupplierBuilder {
         @SuppressWarnings("unchecked")
         public Callable<T> andWithName(final String fieldName) {
             assertNotNullParameter(fieldName, "fieldName");
-            return () -> (T) WhiteboxImpl.getByNameAndType(object, fieldName, expectedFieldType);
+            if (!foundField.getName().equals(fieldName)) {
+                throw new FieldNotFoundException(String.format(
+                        "Couldn't find a field with name %s annotated with %s in %s.", fieldName,
+                        expectedAnnotation.getName(), WhiteboxImpl.getType(object).getName()));
+            }
+            return () -> (T) foundField.get(object);
         }
 
         @SuppressWarnings("unchecked")
