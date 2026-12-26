@@ -15,6 +15,7 @@
  */
 package org.awaitility.core;
 
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -69,7 +70,7 @@ public class ConditionEvaluationLogger implements ConditionEvaluationListener<Ob
         String description = condition.getDescription();
         long elapsedTime = unit.convert(condition.getElapsedTimeInMS(), MILLISECONDS);
         long remainingTime = unit.convert(condition.getRemainingTimeInMS(), MILLISECONDS);
-        String unitAsString = unit.toString().toLowerCase();
+        String unitAsString = unit.toString().toLowerCase(Locale.ROOT);
         final String message;
         if (condition.isSatisfied()) {
             message = String.format("%s after %d %s (remaining time %d %s, last poll interval was %s)", description, elapsedTime, unitAsString, remainingTime, unitAsString, new TemporalDuration(condition.getPollInterval()).toString());

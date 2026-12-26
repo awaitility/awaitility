@@ -4,6 +4,7 @@ package org.awaitility.core;
 import org.junit.Test;
 
 import java.time.Duration;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.awaitility.Awaitility.await;
@@ -60,5 +61,16 @@ public class ConditionAwaiterTest {
         assertThat(ConditionAwaiter.decapitalize(null), is(""));
         assertThat(ConditionAwaiter.decapitalize(""), is(""));
         assertThat(ConditionAwaiter.decapitalize("Hello"), is("hello"));
+    }
+
+    @Test
+    public void decapitalizeDoesNotDependOnTheDefaultLocale() {
+        Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            assertThat(ConditionAwaiter.decapitalize("Item"), is("item"));
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 }

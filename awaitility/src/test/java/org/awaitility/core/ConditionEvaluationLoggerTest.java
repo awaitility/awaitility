@@ -23,6 +23,7 @@ import org.junit.Test;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -188,5 +189,20 @@ public class ConditionEvaluationLoggerTest {
                 until(logs::size, is(4));
 
         assertThat(logs, everyItem(anyOf(equalTo("Starting evaluation"), containsString("expected <4> but was"), containsString("reached its end value of <4>"))));
+    }
+
+    @Test(timeout = 2000)
+    public void the_time_unit_is_logged_the_same_way_in_every_default_locale() {
+        CopyOnWriteArrayList<String> logs = new CopyOnWriteArrayList<>();
+        Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            await().with().conditionEvaluationListener(new ConditionEvaluationLogger(logs::add)).until(() -> true);
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
+
+        // In Turkish the lower case of I is a dotless i
+        assertThat(logs, hasItem(containsString(" milliseconds (remaining time ")));
     }
 }
