@@ -22,6 +22,7 @@ import org.awaitility.core.FailFastCondition.CallableFailFastCondition.FailFastA
 import java.lang.Thread.UncaughtExceptionHandler;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -318,7 +319,7 @@ abstract class ConditionAwaiter implements UncaughtExceptionHandler {
         if (str == null || str.isEmpty()) {
             return "";
         }
-        String firstLetter = str.substring(0, 1).toLowerCase();
+        String firstLetter = str.substring(0, 1).toLowerCase(Locale.ROOT);
         String restLetters = str.substring(1);
         return firstLetter + restLetters;
     }
