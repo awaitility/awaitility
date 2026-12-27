@@ -1,3 +1,7 @@
+Changelog 4.4.2 (unreleased)
+----------------------------
+* The poll delay now follows the last poll interval. pollInterval(long, TimeUnit) and pollInterval(PollInterval) stored the delay implied by that interval, so a later poll interval kept the old delay, for example when a shared ConditionFactory was given a shorter one.
+
 Changelog 4.4.1 (2026-12-18)
 ----------------------------
 * until(Callable<Boolean>) now treats a null result as not fulfilled and keeps polling, instead of failing at once with a NullPointerException (thanks to Murali K for pull request).
