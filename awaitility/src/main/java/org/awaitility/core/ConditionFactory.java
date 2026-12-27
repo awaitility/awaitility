@@ -431,13 +431,11 @@ public class ConditionFactory {
      */
     public ConditionFactory pollInterval(long pollInterval, TimeUnit unit) {
         PollInterval fixedPollInterval = new FixedPollInterval(DurationFactory.of(pollInterval, unit));
-        return new ConditionFactory(settings.withPollInterval(fixedPollInterval)
-                .withPollDelay(definePollDelay(settings.getPollDelay(), fixedPollInterval)));
+        return pollInterval(fixedPollInterval);
     }
 
     public ConditionFactory pollInterval(PollInterval pollInterval) {
-        return new ConditionFactory(settings.withPollInterval(pollInterval)
-                .withPollDelay(definePollDelay(settings.getPollDelay(), pollInterval)));
+        return new ConditionFactory(settings.withPollInterval(pollInterval));
     }
 
     /**
