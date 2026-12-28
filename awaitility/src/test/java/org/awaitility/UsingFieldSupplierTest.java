@@ -220,6 +220,22 @@ public class UsingFieldSupplierTest {
         await().atMost(200, MILLISECONDS).until(fieldIn(repository).ofType(int.class).andAnnotatedWith(ExampleAnnotation.class), equalTo(1));
     }
 
+    @Test
+    public void showsErrorMessageContainingClassWhenOnlyTypeOfStaticFieldSpecifiedWhenTimeout() {
+        exception.expect(ConditionTimeoutException.class);
+        exception.expectMessage("Field in org.awaitility.classes.FakeRepositoryWithStaticFieldAndAnnotation of type int expected <2> but was ");
+
+        await().atMost(200, MILLISECONDS).until(fieldIn(FakeRepositoryWithStaticFieldAndAnnotation.class).ofType(int.class), equalTo(2));
+    }
+
+    @Test
+    public void showsErrorMessageContainingClassWhenTypeAndAnnotationOfStaticFieldSpecifiedWhenTimeout() {
+        exception.expect(ConditionTimeoutException.class);
+        exception.expectMessage("Field in org.awaitility.classes.FakeRepositoryWithStaticFieldAndAnnotation annotated with org.awaitility.classes.ExampleAnnotation and of type int expected <2> but was ");
+
+        await().atMost(200, MILLISECONDS).until(fieldIn(FakeRepositoryWithStaticFieldAndAnnotation.class).ofType(int.class).andAnnotatedWith(ExampleAnnotation.class), equalTo(2));
+    }
+
     @Test(timeout = 2000)
     public void ofTypeAndNameResolvesFieldDeclaredInSuperclass() throws Exception {
         FakeRepositorySubclass repository = new FakeRepositorySubclass();

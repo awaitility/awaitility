@@ -82,7 +82,7 @@ class CallableHamcrestCondition<T> extends AbstractHamcrestCondition<T> {
         StringBuilder builder = new StringBuilder();
         if (expectedFieldName == null) {
             builder.append("Field in ");
-            builder.append(object.getClass().getName());
+            builder.append(objectClass.getName());
             if (expectedAnnotation != null) {
                 builder.append(" annotated with ");
                 builder.append(expectedAnnotation.getName());
