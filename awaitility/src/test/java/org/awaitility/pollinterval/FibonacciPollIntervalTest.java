@@ -188,6 +188,20 @@ public class FibonacciPollIntervalTest {
     }
 
     @Test public void
+    next_with_offset_can_exceed_the_largest_int_index() {
+        for (TimeUnit unit : TimeUnit.values()) {
+            FibonacciPollInterval nearBoundary = new FibonacciPollInterval(Integer.MAX_VALUE - 1, unit);
+            FibonacciPollInterval atBoundary = new FibonacciPollInterval(Integer.MAX_VALUE, unit);
+            long maxAmount = unit.convert(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+            Duration expected = Duration.ofNanos(unit.toNanos(maxAmount));
+
+            assertThat(nearBoundary.next(1, Duration.ZERO), is(expected));
+            assertThat(atBoundary.next(1, Duration.ZERO), is(expected));
+            assertThat(atBoundary.next(Integer.MAX_VALUE, Duration.ZERO), is(expected));
+        }
+    }
+
+    @Test public void
     next_negative_offset() {
         // Given
         Duration unused = Duration.ofMillis(ThreadLocalRandom.current().nextLong());
