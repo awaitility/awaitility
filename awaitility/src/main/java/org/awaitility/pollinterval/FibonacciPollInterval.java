@@ -87,7 +87,7 @@ public class FibonacciPollInterval implements PollInterval {
      */
     @Override
     public Duration next(int pollCount, Duration previousDuration) {
-        final int value = offset + pollCount;
+        final int value = (int) Math.min((long) offset + pollCount, Integer.MAX_VALUE);
         final long fibonacci = value <= MAX_INT_FIBONACCI_VALUE ? fibonacci(value) : saturatedFibonacci(value);
         return toDuration(fibonacci);
     }
